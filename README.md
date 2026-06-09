@@ -141,11 +141,12 @@ docker-compose up
 
 在线体验：http://124.223.209.150:8123/app/
 
-[![演示视频](./cache/demo-poster.jpg)](./cache/1.mp4)
 
-> GitHub 会过滤 README 中的 `<video>` 标签，请点击上方缩略图或[直接打开视频](./cache/1.mp4)观看。
 
-<video controls width="720">
-  <source src="./cache/1.mp4" type="video/mp4">
-  您的浏览器不支持 HTML5 视频，请<a href="./cache/1.mp4">点击下载观看</a>。
-</video>
+https://github.com/user-attachments/assets/9ab4c2e5-06ed-4e25-bb50-116f1f686c13
+
+
+
+
+
+
