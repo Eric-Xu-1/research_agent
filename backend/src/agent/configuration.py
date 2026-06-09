@@ -9,24 +9,29 @@ class Configuration(BaseModel):
     """The configuration for the agent."""
 
     query_generator_model: str = Field(
-        default="gemini-2.0-flash",
+        default="qwen-turbo",
         metadata={
-            "description": "The name of the language model to use for the agent's query generation."
+            "description": "The Qwen model used for query generation and web research synthesis."
         },
     )
 
     reflection_model: str = Field(
-        default="gemini-2.5-flash",
+        default="qwen-plus",
         metadata={
-            "description": "The name of the language model to use for the agent's reflection."
+            "description": "The Qwen model used for reflection and knowledge-gap analysis."
         },
     )
 
     answer_model: str = Field(
-        default="gemini-2.5-pro",
+        default="qwen-max",
         metadata={
-            "description": "The name of the language model to use for the agent's answer."
+            "description": "The Qwen model used for the final answer synthesis."
         },
+    )
+
+    tavily_max_results: int = Field(
+        default=5,
+        metadata={"description": "Maximum number of Tavily search results per query."},
     )
 
     number_of_initial_queries: int = Field(
@@ -48,13 +53,11 @@ class Configuration(BaseModel):
             config["configurable"] if config and "configurable" in config else {}
         )
 
-        # Get raw values from environment or config
         raw_values: dict[str, Any] = {
             name: os.environ.get(name.upper(), configurable.get(name))
             for name in cls.model_fields.keys()
         }
 
-        # Filter out None values
         values = {k: v for k, v in raw_values.items() if v is not None}
 
         return cls(**values)

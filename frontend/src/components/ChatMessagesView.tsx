@@ -43,9 +43,12 @@ const mdComponents = {
     </p>
   ),
   a: ({ className, children, href, ...props }: MdComponentProps) => (
-    <Badge className="text-xs mx-0.5">
+    <Badge
+      variant="outline"
+      className="text-xs mx-0.5 bg-accent border-primary/25 text-accent-foreground hover:bg-accent/80"
+    >
       <a
-        className={cn("text-blue-400 hover:text-blue-300 text-xs", className)}
+        className={cn("text-accent-foreground hover:text-primary text-xs", className)}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
@@ -73,7 +76,7 @@ const mdComponents = {
   blockquote: ({ className, children, ...props }: MdComponentProps) => (
     <blockquote
       className={cn(
-        "border-l-4 border-neutral-600 pl-4 italic my-3 text-sm",
+        "border-l-4 border-primary/40 pl-4 italic my-3 text-sm text-secondary-foreground",
         className
       )}
       {...props}
@@ -84,9 +87,10 @@ const mdComponents = {
   code: ({ className, children, ...props }: MdComponentProps) => (
     <code
       className={cn(
-        "bg-neutral-900 rounded px-1 py-0.5 font-mono text-xs",
+        "bg-muted rounded px-1 py-0.5 font-mono text-xs",
         className
       )}
+      style={{ fontFamily: "'JetBrains Mono', monospace" }}
       {...props}
     >
       {children}
@@ -95,16 +99,17 @@ const mdComponents = {
   pre: ({ className, children, ...props }: MdComponentProps) => (
     <pre
       className={cn(
-        "bg-neutral-900 p-3 rounded-lg overflow-x-auto font-mono text-xs my-3",
+        "bg-muted p-3 rounded-lg overflow-x-auto font-mono text-xs my-3",
         className
       )}
+      style={{ fontFamily: "'JetBrains Mono', monospace" }}
       {...props}
     >
       {children}
     </pre>
   ),
   hr: ({ className, ...props }: MdComponentProps) => (
-    <hr className={cn("border-neutral-600 my-4", className)} {...props} />
+    <hr className={cn("border-border my-4", className)} {...props} />
   ),
   table: ({ className, children, ...props }: MdComponentProps) => (
     <div className="my-3 overflow-x-auto">
@@ -116,7 +121,7 @@ const mdComponents = {
   th: ({ className, children, ...props }: MdComponentProps) => (
     <th
       className={cn(
-        "border border-neutral-600 px-3 py-2 text-left font-bold",
+        "border border-border px-3 py-2 text-left font-bold",
         className
       )}
       {...props}
@@ -126,7 +131,7 @@ const mdComponents = {
   ),
   td: ({ className, children, ...props }: MdComponentProps) => (
     <td
-      className={cn("border border-neutral-600 px-3 py-2", className)}
+      className={cn("border border-border px-3 py-2", className)}
       {...props}
     >
       {children}
@@ -147,7 +152,7 @@ const HumanMessageBubble: React.FC<HumanMessageBubbleProps> = ({
 }) => {
   return (
     <div
-      className={`text-white rounded-3xl break-words min-h-7 bg-neutral-700 max-w-[100%] sm:max-w-[90%] px-4 pt-3 rounded-br-lg`}
+      className="text-primary-foreground rounded-2xl rounded-br-sm break-words min-h-7 bg-primary max-w-[100%] sm:max-w-[85%] px-4 py-3 shadow-[0_2px_12px_rgba(99,102,241,0.25)]"
     >
       <ReactMarkdown components={mdComponents}>
         {typeof message.content === "string"
@@ -187,9 +192,9 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
   const isLiveActivityForThisBubble = isLastMessage && isOverallLoading;
 
   return (
-    <div className={`relative break-words flex flex-col`}>
+    <div className="relative break-words flex flex-col bg-card border border-border rounded-2xl rounded-bl-sm p-5 max-w-full">
       {activityForThisBubble && activityForThisBubble.length > 0 && (
-        <div className="mb-3 border-b border-neutral-700 pb-3 text-xs">
+        <div className="mb-3 border-b border-border pb-3 text-xs">
           <ActivityTimeline
             processedEvents={activityForThisBubble}
             isLoading={isLiveActivityForThisBubble}
@@ -202,8 +207,8 @@ const AiMessageBubble: React.FC<AiMessageBubbleProps> = ({
           : JSON.stringify(message.content)}
       </ReactMarkdown>
       <Button
-        variant="default"
-        className={`cursor-pointer bg-neutral-700 border-neutral-600 text-neutral-300 self-end ${
+        variant="outline"
+        className={`cursor-pointer border-border bg-secondary text-secondary-foreground hover:text-foreground self-end mt-2 ${
           message.content.length > 0 ? "visible" : "hidden"
         }`}
         onClick={() =>
@@ -292,7 +297,7 @@ export function ChatMessagesView({
               <div className="flex items-start gap-3 mt-3">
                 {" "}
                 {/* AI message row structure */}
-                <div className="relative group max-w-[85%] md:max-w-[80%] rounded-xl p-3 shadow-sm break-words bg-neutral-800 text-neutral-100 rounded-bl-none w-full min-h-[56px]">
+                <div className="relative group max-w-full rounded-2xl rounded-bl-sm p-5 break-words bg-card border border-border w-full min-h-[56px]">
                   {liveActivityEvents.length > 0 ? (
                     <div className="text-xs">
                       <ActivityTimeline
@@ -301,8 +306,8 @@ export function ChatMessagesView({
                       />
                     </div>
                   ) : (
-                    <div className="flex items-center justify-start h-full">
-                      <Loader2 className="h-5 w-5 animate-spin text-neutral-400 mr-2" />
+                    <div className="flex items-center justify-start h-full text-secondary-foreground">
+                      <Loader2 className="h-5 w-5 animate-spin text-primary mr-2" />
                       <span>Processing...</span>
                     </div>
                   )}

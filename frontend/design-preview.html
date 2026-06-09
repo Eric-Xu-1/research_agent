@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI 设计预览 — Deep Research Theme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Deep Research — 深靛蓝研究主题 */
+      --bg-base: #0a0b10;
+      --bg-surface: #12141c;
+      --bg-elevated: #1a1d28;
+      --bg-input: #222633;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --text-primary: #f0f1f5;
+      --text-secondary: #9ca3b8;
+      --text-muted: #6b7289;
+
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-muted: rgba(99, 102, 241, 0.15);
+      --accent-glow: rgba(99, 102, 241, 0.35);
+
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-glow: 0 0 24px var(--accent-glow);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* 背景渐变装饰 */
+    .app-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99,102,241,0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(139,92,246,0.08), transparent),
+        var(--bg-base);
+      z-index: -1;
+    }
+
+    .preview-header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18,20,28,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .preview-header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent-hover);
+      letter-spacing: -0.02em;
+    }
+
+    .preview-header p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .tab.active, .tab:hover {
+      background: var(--accent-muted);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .screen { display: none; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .screen.active { display: block; }
+
+    /* ===== Welcome Screen ===== */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 70vh;
+      text-align: center;
+      gap: 2rem;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.875rem;
+      border-radius: var(--radius-full);
+      background: var(--accent-muted);
+      border: 1px solid rgba(99,102,241,0.3);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent-hover);
+    }
+
+    .welcome h2 {
+      font-size: 2.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-hover) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .welcome .subtitle {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 420px;
+    }
+
+    /* ===== Input Form ===== */
+    .input-card {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 0.25rem;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-card:focus-within {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .input-row textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 1rem;
+      resize: none;
+      outline: none;
+      min-height: 48px;
+    }
+
+    .input-row textarea::placeholder { color: var(--text-muted); }
+
+    .btn-send {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-send:hover { background: var(--accent-hover); transform: scale(1.02); }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .control-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .select-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .select-pill strong { color: var(--text-primary); font-weight: 500; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-md);
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    /* ===== Chat Messages ===== */
+    .chat-area { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .msg-human {
+      align-self: flex-end;
+      max-width: 85%;
+      background: var(--accent);
+      color: white;
+      padding: 0.875rem 1.125rem;
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-lg);
+      font-size: 0.9375rem;
+      box-shadow: 0 2px 12px rgba(99,102,241,0.25);
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      max-width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+    }
+
+    .msg-ai h3 { font-size: 1.125rem; margin-bottom: 0.5rem; color: var(--text-primary); }
+    .msg-ai p { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 0.75rem; }
+
+    .link-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.125rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent-muted);
+      color: var(--accent-hover);
+      font-size: 0.75rem;
+      text-decoration: none;
+      border: 1px solid rgba(99,102,241,0.25);
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin-top: 0.75rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+
+    /* ===== Activity Timeline ===== */
+    .timeline-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-header span { color: var(--accent-hover); }
+
+    .timeline-body { padding: 1rem 1rem 0.5rem; }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 2rem;
+      padding-bottom: 1.25rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 0.6875rem;
+      top: 1.5rem;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-strong);
+    }
+
+    .timeline-item:last-child::before { display: none; }
+
+    .timeline-dot {
+      position: absolute;
+      left: 0;
+      top: 0.125rem;
+      width: 1.375rem;
+      height: 1.375rem;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.625rem;
+    }
+
+    .timeline-dot.done { background: var(--accent-muted); border-color: var(--accent); }
+    .timeline-dot.active { box-shadow: 0 0 0 3px var(--accent-muted); animation: pulse 1.5s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px var(--accent-muted); }
+      50% { box-shadow: 0 0 0 6px rgba(99,102,241,0.1); }
+    }
+
+    .timeline-item h4 { font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); }
+    .timeline-item p { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.125rem; }
+
+    /* ===== Color Palette ===== */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .swatch {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .swatch-color { height: 64px; }
+    .swatch-info { padding: 0.625rem; background: var(--bg-surface); font-size: 0.75rem; }
+    .swatch-info strong { display: block; color: var(--text-primary); margin-bottom: 0.125rem; }
+    .swatch-info code { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 2rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .note {
+      background: var(--accent-muted);
+      border: 1px solid rgba(99,102,241,0.25);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 2rem;
+    }
+
+    .note strong { color: var(--accent-hover); }
+
+    code.inline {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-surface);
+      padding: 0.125rem 0.375rem;
+      border-radius: 4px;
+      font-size: 0.8125rem;
+      color: var(--accent-hover);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-bg"></div>
+
+  <header class="preview-header">
+    <h1>Deep Research Theme — UI 设计预览</h1>
+    <p>请在浏览器中查看效果，确认后我将应用到正式代码</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="showScreen('welcome')">欢迎页</button>
+    <button class="tab" onclick="showScreen('chat')">对话页</button>
+    <button class="tab" onclick="showScreen('palette')">色板</button>
+  </nav>
+
+  <!-- Welcome Screen -->
+  <section id="welcome" class="screen active">
+    <div class="welcome">
+      <div class="logo-badge">✦ AI Research Agent</div>
+      <div>
+        <h2>Deep Research</h2>
+        <p class="subtitle">输入问题，我将搜索网络、分析信息并给出带引用的答案</p>
+      </div>
+      <div style="width:100%;max-width:640px">
+        <div class="input-card">
+          <div class="input-row">
+            <textarea placeholder="输入你的研究问题，例如：人工智能在医疗领域有哪些最新应用？" rows="2"></textarea>
+            <button class="btn-send">搜索 ↗</button>
+          </div>
+        </div>
+        <div class="controls-row">
+          <div class="control-group">
+            <div class="select-pill">🧠 Effort: <strong>Medium</strong></div>
+            <div class="select-pill">⚡ Model: <strong>Qwen Plus</strong></div>
+          </div>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:1rem;text-align:center">
+          Powered by Qwen · Tavily · LangGraph
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chat Screen -->
+  <section id="chat" class="screen">
+    <div class="chat-area">
+      <div class="msg-human">Who won the Euro 2024 and scored the most goals?</div>
+
+      <div class="msg-ai">
+        <div class="timeline-card">
+          <div class="timeline-header">🔍 Research Activity <span>▼</span></div>
+          <div class="timeline-body">
+            <div class="timeline-item">
+              <div class="timeline-dot done">✓</div>
+              <h4>Generating Search Queries</h4>
+              <p>Euro 2024 winner, top scorer Euro 2024</p>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot done">✓</div>
+              <h4>Web Research</h4>
+              <p>Gathered 8 sources. Related to: UEFA, BBC Sport.</p>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot active">⟳</div>
+              <h4>Finalizing Answer</h4>
+              <p>Composing and presenting the final answer.</p>
+            </div>
+          </div>
+        </div>
+
+        <h3>Euro 2024 Results</h3>
+        <p><strong>Spain</strong> won Euro 2024, defeating England 2-1 in the final. The top scorer was <strong>Georges Mikautadze</strong> and others with 3 goals each.</p>
+        <p>
+          Sources:
+          <a class="link-badge" href="#">uefa.com</a>
+          <a class="link-badge" href="#">bbc.com/sport</a>
+        </p>
+        <button class="btn-copy">📋 Copy</button>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem">
+      <div class="input-card">
+        <div class="input-row">
+          <textarea placeholder="Ask a follow-up question..." rows="1"></textarea>
+          <button class="btn-send">↗</button>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="control-group">
+          <div class="select-pill">🧠 Effort: <strong>Medium</strong></div>
+          <div class="select-pill">⚡ Model: <strong>Qwen Plus</strong></div>
+        </div>
+        <button class="btn-ghost">✏ New Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Palette Screen -->
+  <section id="palette" class="screen">
+    <h2 class="section-title">配色方案 — Deep Research</h2>
+    <div class="palette-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#0a0b10"></div><div class="swatch-info"><strong>Background</strong><code>#0a0b10</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#12141c"></div><div class="swatch-info"><strong>Surface</strong><code>#12141c</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#1a1d28"></div><div class="swatch-info"><strong>Elevated</strong><code>#1a1d28</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#222633"></div><div class="swatch-info"><strong>Input</strong><code>#222633</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#6366f1"></div><div class="swatch-info"><strong>Accent (Primary)</strong><code>#6366f1</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#818cf8"></div><div class="swatch-info"><strong>Accent Hover</strong><code>#818cf8</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#f0f1f5"></div><div class="swatch-info"><strong>Text Primary</strong><code>#f0f1f5</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#9ca3b8"></div><div class="swatch-info"><strong>Text Secondary</strong><code>#9ca3b8</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#34d399"></div><div class="swatch-info"><strong>Success</strong><code>#34d399</code></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#f87171"></div><div class="swatch-info"><strong>Danger</strong><code>#f87171</code></div></div>
+    </div>
+
+    <h2 class="section-title">设计要点</h2>
+    <ul style="color:var(--text-secondary);font-size:0.875rem;padding-left:1.25rem;display:flex;flex-direction:column;gap:0.5rem">
+      <li>深色基底 + 靛蓝强调色，突出「AI 研究助手」专业感</li>
+      <li>背景微渐变光晕，避免纯灰 flat 感</li>
+      <li>用户消息用 accent 色实心气泡，AI 回复用 elevated 卡片</li>
+      <li>输入框 focus 时 indigo 发光边框</li>
+      <li>引用链接改为 indigo pill badge，替代当前 blue-400</li>
+      <li>时间线节点用 accent 描边 + 脉冲动画</li>
+      <li>统一圆角：输入 20px / 卡片 16px / 按钮 12px</li>
+      <li>字体：Inter（UI）+ JetBrains Mono（代码块）</li>
+    </ul>
+
+    <div class="note">
+      <strong>确认方式：</strong> 回复「确认方案 A」应用此主题；或说明想调整的颜色/风格（如更暖、更绿、更极简等），我会修改后重新预览。
+    </div>
+  </section>
+
+  <script>
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

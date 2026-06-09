@@ -1,3 +1,6 @@
+# Demo media cache
+cache/
+
 # Node / Frontend
 node_modules/
 frontend/dist/
